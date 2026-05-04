@@ -1,0 +1,1889 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI Coach — Le premier coach familial augmenté</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;0,9..144,800;0,9..144,900;1,9..144,400&family=Inter+Tight:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  :root {
+    --bg-void: #070510;
+    --bg-deep: #0D0A1F;
+    --bg-card: #15112B;
+    --bg-elevated: #1C1838;
+    --purple-glow: #8B5CF6;
+    --purple-core: #7C3AED;
+    --purple-deep: #5B21B6;
+    --indigo-mist: #6366F1;
+    --cyan-spark: #22D3EE;
+    --magenta-pulse: #D946EF;
+    --text-primary: #F5F3FF;
+    --text-secondary: #A5A1C4;
+    --text-muted: #6B6485;
+    --border-soft: rgba(139, 92, 246, 0.15);
+    --border-glow: rgba(139, 92, 246, 0.4);
+  }
+
+  * { -webkit-font-smoothing: antialiased; }
+
+  body {
+    background: var(--bg-void);
+    color: var(--text-primary);
+    font-family: 'Inter Tight', Arial, Helvetica, sans-serif;
+    overflow-x: hidden;
+    margin: 0;
+  }
+
+  img {
+    max-width: 100%;
+    display: block;
+  }
+
+  .font-display { font-family: 'Fraunces', serif; font-feature-settings: "ss01", "ss02"; letter-spacing: -0.02em; }
+  .font-mono { font-family: 'JetBrains Mono', monospace; }
+
+  /* --- Ambiance fond holographique --- */
+  .void-bg {
+    background:
+      radial-gradient(ellipse 80% 50% at 50% -20%, rgba(139, 92, 246, 0.25), transparent 60%),
+      radial-gradient(ellipse 60% 50% at 80% 50%, rgba(34, 211, 238, 0.08), transparent 50%),
+      radial-gradient(ellipse 60% 50% at 20% 80%, rgba(217, 70, 239, 0.1), transparent 50%),
+      var(--bg-void);
+  }
+
+  .grid-overlay {
+    background-image:
+      linear-gradient(rgba(139, 92, 246, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(139, 92, 246, 0.05) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
+
+  .noise::after {
+    content: "";
+    position: absolute; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' /%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.15'/%3E%3C/svg%3E");
+    mix-blend-mode: overlay;
+    opacity: 0.4;
+    pointer-events: none;
+  }
+
+  /* --- Cards premium --- */
+  .glass-card {
+    background: linear-gradient(135deg, rgba(28, 24, 56, 0.6), rgba(13, 10, 31, 0.4));
+    border: 1px solid var(--border-soft);
+    backdrop-filter: blur(20px);
+  }
+
+  .glow-card {
+    background: linear-gradient(135deg, rgba(124, 58, 237, 0.12), rgba(99, 102, 241, 0.06));
+    border: 1px solid rgba(139, 92, 246, 0.25);
+    box-shadow: 0 0 40px rgba(139, 92, 246, 0.15), inset 0 1px 0 rgba(255,255,255,0.05);
+  }
+
+  /* --- Coach hologramme --- */
+  @keyframes holo-pulse {
+    0%, 100% { opacity: 0.9; transform: scale(1); filter: hue-rotate(0deg); }
+    50% { opacity: 1; transform: scale(1.02); filter: hue-rotate(15deg); }
+  }
+
+  @keyframes scan-line {
+    0% { transform: translateY(-100%); opacity: 0; }
+    50% { opacity: 0.6; }
+    100% { transform: translateY(100%); opacity: 0; }
+  }
+
+  @keyframes orbit-ring {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  @keyframes float-up {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-8px); }
+  }
+
+  @keyframes particle {
+    0% { transform: translateY(0) scale(0); opacity: 0; }
+    50% { opacity: 1; }
+    100% { transform: translateY(-60px) scale(1); opacity: 0; }
+  }
+
+  @keyframes reveal-up {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes shimmer {
+    0% { background-position: -200% center; }
+    100% { background-position: 200% center; }
+  }
+
+  @keyframes voice-wave {
+    0%, 100% { transform: scaleY(0.3); }
+    50% { transform: scaleY(1); }
+  }
+
+  .coach-holo {
+    animation: holo-pulse 4s ease-in-out infinite;
+  }
+
+  .scan-effect::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, transparent, rgba(139, 92, 246, 0.4), transparent);
+    animation: scan-line 3s linear infinite;
+    pointer-events: none;
+  }
+
+  .orbit { animation: orbit-ring 20s linear infinite; }
+  .orbit-reverse { animation: orbit-ring 30s linear infinite reverse; }
+
+  .float-anim { animation: float-up 4s ease-in-out infinite; }
+
+  .reveal { animation: reveal-up 0.8s ease-out forwards; }
+  .reveal-delay-1 { animation-delay: 0.1s; opacity: 0; }
+  .reveal-delay-2 { animation-delay: 0.2s; opacity: 0; }
+  .reveal-delay-3 { animation-delay: 0.3s; opacity: 0; }
+  .reveal-delay-4 { animation-delay: 0.4s; opacity: 0; }
+
+  .shimmer-text {
+    background: linear-gradient(90deg, var(--text-primary) 0%, var(--purple-glow) 25%, var(--cyan-spark) 50%, var(--purple-glow) 75%, var(--text-primary) 100%);
+    background-size: 200% auto;
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    animation: shimmer 4s linear infinite;
+  }
+
+  /* --- App mobile frame --- */
+  .phone-frame {
+    background: #000;
+    border-radius: 44px;
+    padding: 12px;
+    box-shadow:
+      0 0 0 2px rgba(139, 92, 246, 0.2),
+      0 40px 80px -20px rgba(139, 92, 246, 0.3),
+      0 20px 40px -10px rgba(0, 0, 0, 0.5);
+  }
+
+  .phone-screen {
+    background: var(--bg-void);
+    border-radius: 32px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .phone-notch {
+    position: absolute;
+    top: 8px; left: 50%;
+    transform: translateX(-50%);
+    width: 100px; height: 24px;
+    background: #000;
+    border-radius: 0 0 14px 14px;
+    z-index: 50;
+  }
+
+  /* --- Bouton premium --- */
+  .btn-primary {
+    background: linear-gradient(135deg, var(--purple-core), var(--indigo-mist));
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 0 30px rgba(139, 92, 246, 0.4);
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 50px rgba(139, 92, 246, 0.6);
+  }
+
+  .btn-primary::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    transform: translateX(-100%);
+    transition: transform 0.6s;
+  }
+
+  .btn-primary:hover::before {
+    transform: translateX(100%);
+  }
+
+  /* --- Nav screen switcher --- */
+  .screen-chip {
+    background: rgba(28, 24, 56, 0.6);
+    border: 1px solid var(--border-soft);
+    transition: all 0.3s;
+  }
+
+  .screen-chip:hover {
+    border-color: var(--border-glow);
+    background: rgba(28, 24, 56, 0.9);
+  }
+
+  .screen-chip.active {
+    background: linear-gradient(135deg, rgba(124, 58, 237, 0.3), rgba(99, 102, 241, 0.2));
+    border-color: var(--purple-glow);
+    box-shadow: 0 0 20px rgba(139, 92, 246, 0.3);
+  }
+
+  /* --- Particules flottantes --- */
+  .particle {
+    position: absolute;
+    width: 4px; height: 4px;
+    background: var(--purple-glow);
+    border-radius: 50%;
+    box-shadow: 0 0 10px var(--purple-glow);
+    animation: particle 3s ease-out infinite;
+  }
+
+  /* --- Scrollbar custom --- */
+  .app-scroll::-webkit-scrollbar { width: 4px; }
+  .app-scroll::-webkit-scrollbar-track { background: transparent; }
+  .app-scroll::-webkit-scrollbar-thumb { background: rgba(139, 92, 246, 0.3); border-radius: 4px; }
+
+  /* --- Voice bars --- */
+  .voice-bar {
+    width: 3px;
+    background: var(--purple-glow);
+    border-radius: 2px;
+    animation: voice-wave 0.8s ease-in-out infinite;
+  }
+
+  /* --- Progress ring --- */
+  .progress-ring circle {
+    fill: none;
+    stroke-width: 8;
+    stroke-linecap: round;
+    transform: rotate(-90deg);
+    transform-origin: center;
+  }
+
+  /* --- Logo --- */
+  .logo-mark {
+    width: 32px; height: 32px;
+    position: relative;
+    filter: drop-shadow(0 0 10px rgba(139, 92, 246, 0.6));
+  }
+
+  /* --- Marquee --- */
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  .marquee-track { animation: marquee 40s linear infinite; }
+
+  /* --- Family avatars --- */
+  .avatar-gradient-1 { background: linear-gradient(135deg, #F472B6, #EC4899); }
+  .avatar-gradient-2 { background: linear-gradient(135deg, #60A5FA, #3B82F6); }
+  .avatar-gradient-3 { background: linear-gradient(135deg, #A78BFA, #7C3AED); }
+  .avatar-gradient-4 { background: linear-gradient(135deg, #34D399, #10B981); }
+  .avatar-gradient-5 { background: linear-gradient(135deg, #FBBF24, #F59E0B); }
+
+  /* --- Weather card effect --- */
+  .weather-sunny {
+    background: linear-gradient(135deg, rgba(251, 191, 36, 0.15), rgba(245, 158, 11, 0.08));
+    border: 1px solid rgba(251, 191, 36, 0.3);
+  }
+
+  /* --- Responsive helpers --- */
+  .prototype-phone {
+    width: min(320px, 88vw);
+  }
+
+  .prototype-screen {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 296 / 640;
+  }
+
+  .fluid-section {
+    padding-left: clamp(1rem, 3vw, 2rem);
+    padding-right: clamp(1rem, 3vw, 2rem);
+  }
+
+  .image-card {
+    position: relative;
+    overflow: hidden;
+    min-height: 220px;
+    border-radius: 24px;
+    border: 1px solid var(--border-soft);
+    background: linear-gradient(135deg, rgba(28, 24, 56, 0.78), rgba(13, 10, 31, 0.55));
+  }
+
+  .image-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .image-card::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 40%;
+    background: linear-gradient(180deg, transparent, rgba(7,5,16,0.9));
+    pointer-events: none;
+  }
+
+  .image-card-content {
+    position: absolute;
+    inset: auto 0 0 0;
+    z-index: 2;
+    padding: 1rem;
+  }
+
+  @media (max-width: 1024px) {
+    .hide-tablet { display: none; }
+    .phone-frame {
+      border-radius: 38px;
+      padding: 10px;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .hide-mobile { display: none !important; }
+    nav .max-w-7xl {
+      gap: 0.75rem;
+    }
+    .phone-frame {
+      border-radius: 32px;
+      padding: 8px;
+      box-shadow: 0 20px 40px -16px rgba(139, 92, 246, 0.28), 0 12px 24px -10px rgba(0,0,0,0.45);
+    }
+    .phone-screen {
+      border-radius: 24px;
+    }
+    .phone-notch {
+      width: 84px;
+      height: 20px;
+    }
+    .glass-card, .glow-card {
+      backdrop-filter: blur(14px);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .grid-overlay {
+      background-size: 36px 36px;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .image-card {
+      min-height: 180px;
+      border-radius: 20px;
+    }
+    .btn-primary {
+      box-shadow: 0 0 20px rgba(139, 92, 246, 0.3);
+    }
+  }
+</style>
+</head>
+<body class="void-bg">
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+<script type="text/babel">
+const { useState, useEffect, useRef } = React;
+
+// =================== LOGO ===================
+const Logo = ({ size = 32 }) => (
+  <img
+    src={APP_IMAGES.logo}
+    alt="AI Coach"
+    width={size}
+    height={size}
+    style={{ width: size, height: size, objectFit: 'contain' }}
+  />
+);
+
+// =================== ICONS ===================
+const Icon = ({ name, className = "w-5 h-5", strokeWidth = 1.8 }) => {
+  const icons = {
+    home: <path d="M3 12L12 3l9 9M5 10v10h14V10" />,
+    calendar: <><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 9h18M8 3v4M16 3v4" /></>,
+    trophy: <><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 7H4a2 2 0 0 0 0 4h3M17 7h3a2 2 0 0 1 0 4h-3" /></>,
+    settings: <><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3h.1a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8v.1a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z" /></>,
+    play: <path d="M5 3l14 9-14 9V3z" fill="currentColor"/>,
+    arrow: <path d="M5 12h14M12 5l7 7-7 7" />,
+    check: <path d="M5 12l5 5L20 7" />,
+    spark: <path d="M12 2l2 7 7 2-7 2-2 7-2-7-7-2 7-2z" fill="currentColor"/>,
+    mic: <><rect x="9" y="3" width="6" height="12" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8" /></>,
+    heart: <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 1 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z" />,
+    users: <><circle cx="9" cy="7" r="4" /><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M16 3a4 4 0 0 1 0 8M22 21v-2a4 4 0 0 0-3-3.9" /></>,
+    cloud: <path d="M18 10h-1.3A8 8 0 1 0 3 17h15a4 4 0 0 0 0-8z" />,
+    zap: <path d="M13 2L3 14h8l-1 8 10-12h-8l1-8z" fill="currentColor"/>,
+    map: <><path d="M3 7l6-3 6 3 6-3v13l-6 3-6-3-6 3V7zM9 4v13M15 7v13" /></>,
+    activity: <path d="M22 12h-4l-3 9L9 3l-3 9H2" />,
+    bell: <><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21a2 2 0 0 0 4 0" /></>,
+    shield: <path d="M12 2L3 5v7c0 5 4 9 9 10 5-1 9-5 9-10V5l-9-3z" />,
+    sparkles: <><path d="M12 3l1.5 5.5L19 10l-5.5 1.5L12 17l-1.5-5.5L5 10l5.5-1.5L12 3z" fill="currentColor"/><path d="M19 3l.5 1.5L21 5l-1.5.5L19 7l-.5-1.5L17 5l1.5-.5z" fill="currentColor"/></>,
+    arrowRight: <path d="M5 12h14M12 5l7 7-7 7" />,
+    close: <path d="M18 6L6 18M6 6l12 12" />,
+    chevronRight: <path d="M9 18l6-6-6-6" />,
+    globe: <><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></>,
+    flag: <><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22V15"/></>,
+    leaf: <path d="M11 20A7 7 0 0 1 4 13c0-6 8-11 17-11 0 9-5 17-10 17-3 0-5-2-5-5 0-5 7-9 14-9"/>,
+  };
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+      {icons[name]}
+    </svg>
+  );
+};
+
+
+
+// =================== MEDIA HELPERS ===================
+const APP_IMAGES = {
+  hero: './images/hero-ai.png',
+  family: './images/family-collage.png',
+  outdoor: './images/family-dashboard.png',
+  map: './images/world-map.png',
+  logo: './images/logo.png',
+};
+
+const ResponsiveImageCard = ({ src, alt, eyebrow, title }) => (
+  <div className="image-card">
+    <img src={src} alt={alt} loading="lazy" />
+    <div className="image-card-content">
+      <div className="text-[10px] font-mono tracking-widest uppercase mb-2" style={{ color: 'var(--cyan-spark)' }}>{eyebrow}</div>
+      <div className="font-display text-xl font-semibold leading-tight">{title}</div>
+    </div>
+  </div>
+);
+
+// =================== COACH HOLOGRAM COMPONENT ===================
+const CoachHologram = ({ speaking = false, size = 280 }) => (
+  <div className="relative flex items-center justify-center" style={{ width: size, height: size }}>
+    {/* Plateforme lumineuse */}
+    <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-3/4 h-8"
+         style={{
+           background: 'radial-gradient(ellipse at center, rgba(139, 92, 246, 0.6), transparent 70%)',
+           filter: 'blur(8px)'
+         }} />
+
+    {/* Anneaux orbitaux */}
+    <div className="absolute inset-0 orbit">
+      <div className="absolute top-1/2 left-1/2 w-full h-full -translate-x-1/2 -translate-y-1/2 rounded-full border opacity-30"
+           style={{ borderColor: 'var(--purple-glow)', borderStyle: 'dashed' }} />
+    </div>
+    <div className="absolute inset-4 orbit-reverse">
+      <div className="absolute top-1/2 left-1/2 w-full h-full -translate-x-1/2 -translate-y-1/2 rounded-full border opacity-20"
+           style={{ borderColor: 'var(--cyan-spark)' }} />
+    </div>
+
+    {/* Particules */}
+    {[...Array(6)].map((_, i) => (
+      <div key={i} className="particle"
+           style={{
+             left: `${20 + i * 12}%`,
+             bottom: '30%',
+             animationDelay: `${i * 0.5}s`,
+             background: i % 2 === 0 ? 'var(--purple-glow)' : 'var(--cyan-spark)'
+           }} />
+    ))}
+
+    {/* Figure holographique stylisée */}
+    <div className="relative coach-holo scan-effect rounded-full overflow-hidden"
+         style={{
+           width: size * 0.7,
+           height: size * 0.7,
+           background: 'radial-gradient(ellipse at 40% 30%, rgba(167, 139, 250, 0.9), rgba(99, 102, 241, 0.5) 40%, rgba(124, 58, 237, 0.2) 80%, transparent)',
+           boxShadow: '0 0 60px rgba(139, 92, 246, 0.6), inset 0 0 40px rgba(139, 92, 246, 0.3)'
+         }}>
+      {/* Silhouette stylisée */}
+      <svg viewBox="0 0 100 100" className="absolute inset-0 w-full h-full opacity-90">
+        <defs>
+          <linearGradient id="silhouette" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="rgba(245, 243, 255, 0.9)" />
+            <stop offset="50%" stopColor="rgba(167, 139, 250, 0.7)" />
+            <stop offset="100%" stopColor="rgba(124, 58, 237, 0.4)" />
+          </linearGradient>
+        </defs>
+        {/* Tête */}
+        <circle cx="50" cy="30" r="12" fill="url(#silhouette)" opacity="0.9"/>
+        {/* Corps */}
+        <path d="M35 42 Q35 52 38 60 L38 78 L62 78 L62 60 Q65 52 65 42 Q55 38 50 38 Q45 38 35 42" fill="url(#silhouette)" opacity="0.85"/>
+        {/* Casque/écouteur */}
+        <path d="M38 27 Q38 18 50 18 Q62 18 62 27" stroke="rgba(34, 211, 238, 0.8)" strokeWidth="1.5" fill="none"/>
+        <circle cx="38" cy="30" r="2" fill="rgba(34, 211, 238, 0.9)"/>
+      </svg>
+
+      {/* Overlay de points de données */}
+      <div className="absolute inset-0">
+        {[...Array(20)].map((_, i) => (
+          <div key={i} className="absolute w-1 h-1 rounded-full"
+               style={{
+                 top: `${Math.random() * 100}%`,
+                 left: `${Math.random() * 100}%`,
+                 background: 'rgba(245, 243, 255, 0.6)',
+                 boxShadow: '0 0 4px rgba(139, 92, 246, 0.8)',
+                 animation: `float-up ${2 + Math.random() * 3}s ease-in-out infinite`,
+                 animationDelay: `${Math.random() * 2}s`
+               }} />
+        ))}
+      </div>
+    </div>
+
+    {/* Voice bars si parlant */}
+    {speaking && (
+      <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 flex items-end gap-1 h-6">
+        {[...Array(5)].map((_, i) => (
+          <div key={i} className="voice-bar"
+               style={{ height: '100%', animationDelay: `${i * 0.1}s` }} />
+        ))}
+      </div>
+    )}
+  </div>
+);
+
+// =================== NAVIGATION TOP ===================
+const Nav = ({ onScrollTo }) => (
+  <nav className="fixed top-0 left-0 right-0 z-50 px-6 py-4 backdrop-blur-xl"
+       style={{ background: 'rgba(7, 5, 16, 0.7)', borderBottom: '1px solid var(--border-soft)' }}>
+    <div className="max-w-7xl mx-auto flex items-center justify-between">
+      <div className="flex items-center gap-3">
+        <Logo size={36} />
+        <div>
+          <div className="font-display font-semibold text-lg tracking-tight">AI Coach</div>
+          <div className="text-[10px] font-mono tracking-widest uppercase" style={{ color: 'var(--text-muted)' }}>by Sport Family Connect</div>
+        </div>
+      </div>
+      <div className="hidden md:flex items-center gap-8 text-sm">
+        <button onClick={() => onScrollTo('manifesto')} className="hover:text-purple-300 transition" style={{ color: 'var(--text-secondary)' }}>Le manifeste</button>
+        <button onClick={() => onScrollTo('app')} className="hover:text-purple-300 transition" style={{ color: 'var(--text-secondary)' }}>L'application</button>
+        <button onClick={() => onScrollTo('pricing')} className="hover:text-purple-300 transition" style={{ color: 'var(--text-secondary)' }}>Tarifs</button>
+        <button onClick={() => onScrollTo('testimonials')} className="hover:text-purple-300 transition" style={{ color: 'var(--text-secondary)' }}>Témoignages</button>
+      </div>
+      <button className="btn-primary px-5 py-2.5 rounded-full text-sm font-semibold text-white">
+        Essai 14 jours
+      </button>
+    </div>
+  </nav>
+);
+
+// =================== HERO ===================
+const Hero = () => (
+  <section className="relative min-h-screen flex items-center fluid-section pt-24 pb-12 grid-overlay noise overflow-hidden">
+    <div className="absolute inset-0">
+      <img src={APP_IMAGES.hero} alt="Coach holographique et sportifs en extérieur" className="w-full h-full object-cover" style={{ opacity: 0.48 }} />
+      <div className="absolute inset-0" style={{ background: 'linear-gradient(90deg, rgba(7,5,16,0.96) 0%, rgba(7,5,16,0.82) 42%, rgba(7,5,16,0.42) 100%)' }} />
+      <div className="absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(7,5,16,0.35) 0%, rgba(7,5,16,0.72) 100%)' }} />
+    </div>
+    {/* Ambient orbs */}
+    <div className="absolute top-20 -left-40 w-96 h-96 rounded-full opacity-30"
+         style={{ background: 'radial-gradient(circle, var(--purple-core), transparent 70%)', filter: 'blur(80px)' }} />
+    <div className="absolute bottom-0 -right-40 w-[500px] h-[500px] rounded-full opacity-20"
+         style={{ background: 'radial-gradient(circle, var(--cyan-spark), transparent 70%)', filter: 'blur(100px)' }} />
+
+    <div className="max-w-7xl mx-auto w-full grid lg:grid-cols-12 gap-12 items-center relative z-10">
+      <div className="lg:col-span-7">
+        <div className="reveal reveal-delay-1 inline-flex items-center gap-2 px-4 py-2 rounded-full mb-8 glass-card">
+          <div className="relative flex">
+            <span className="w-2 h-2 rounded-full" style={{ background: 'var(--cyan-spark)', boxShadow: '0 0 10px var(--cyan-spark)' }} />
+            <span className="absolute w-2 h-2 rounded-full animate-ping" style={{ background: 'var(--cyan-spark)' }} />
+          </div>
+          <span className="text-xs font-mono tracking-widest uppercase" style={{ color: 'var(--text-secondary)' }}>
+            Lancement · Rentrée 2026
+          </span>
+        </div>
+
+        <h1 className="reveal reveal-delay-2 font-display text-6xl md:text-7xl lg:text-8xl font-light leading-[0.95] mb-8">
+          Le coach<br/>
+          <span className="italic font-normal">qui rassemble</span><br/>
+          <span className="shimmer-text font-semibold">toute la famille.</span>
+        </h1>
+
+        <p className="reveal reveal-delay-3 text-lg md:text-xl mb-10 max-w-xl leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+          Première IA sportive française conçue pour les familles de <span className="text-white font-medium">5 à 75 ans</span>.
+          Elle adapte chaque séance à la météo, aux emplois du temps et à la forme de chacun — en temps réel.
+        </p>
+
+        <div className="reveal reveal-delay-4 flex flex-col sm:flex-row gap-4 mb-12">
+          <button className="btn-primary px-8 py-4 rounded-full text-white font-semibold flex items-center justify-center gap-2">
+            <Icon name="play" className="w-4 h-4" />
+            Démarrer gratuitement
+          </button>
+          <button className="glass-card px-8 py-4 rounded-full font-medium flex items-center justify-center gap-2 hover:border-purple-400 transition">
+            Voir la démo
+            <Icon name="arrow" className="w-4 h-4" />
+          </button>
+        </div>
+
+        <div className="reveal reveal-delay-4 flex items-center gap-8 text-sm" style={{ color: 'var(--text-muted)' }}>
+          <div className="flex items-center gap-2">
+            <Icon name="shield" className="w-4 h-4" strokeWidth={1.5} />
+            <span>Données hébergées en France</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <Icon name="check" className="w-4 h-4" strokeWidth={2} />
+            <span>Sans engagement</span>
+          </div>
+        </div>
+      </div>
+
+      <div className="lg:col-span-5 flex justify-center reveal reveal-delay-3">
+        <div className="relative">
+          <CoachHologram size={400} />
+          {/* Stats flottants */}
+          <div className="absolute -left-8 top-12 glass-card rounded-2xl p-3 float-anim hide-mobile" style={{ animationDelay: '0.5s' }}>
+            <div className="text-[10px] font-mono tracking-widest uppercase mb-1" style={{ color: 'var(--text-muted)' }}>Fréquence cardiaque</div>
+            <div className="flex items-center gap-2">
+              <Icon name="heart" className="w-4 h-4 text-pink-400" />
+              <span className="font-display text-xl font-semibold">142</span>
+              <span className="text-xs" style={{ color: 'var(--text-muted)' }}>bpm</span>
+            </div>
+          </div>
+          <div className="absolute -right-4 top-32 glass-card rounded-2xl p-3 float-anim hide-mobile" style={{ animationDelay: '1s' }}>
+            <div className="text-[10px] font-mono tracking-widest uppercase mb-1" style={{ color: 'var(--text-muted)' }}>Famille active</div>
+            <div className="flex items-center gap-2">
+              <div className="flex -space-x-2">
+                <div className="w-6 h-6 rounded-full avatar-gradient-1 border-2" style={{ borderColor: 'var(--bg-card)' }} />
+                <div className="w-6 h-6 rounded-full avatar-gradient-2 border-2" style={{ borderColor: 'var(--bg-card)' }} />
+                <div className="w-6 h-6 rounded-full avatar-gradient-3 border-2" style={{ borderColor: 'var(--bg-card)' }} />
+              </div>
+              <span className="font-display text-xl font-semibold">4/5</span>
+            </div>
+          </div>
+          <div className="absolute -left-12 bottom-16 glass-card rounded-2xl p-3 float-anim hide-mobile" style={{ animationDelay: '1.5s' }}>
+            <div className="text-[10px] font-mono tracking-widest uppercase mb-1" style={{ color: 'var(--text-muted)' }}>Météo · Annecy</div>
+            <div className="flex items-center gap-2">
+              <span className="text-lg">☀️</span>
+              <span className="font-display text-xl font-semibold">18°</span>
+              <span className="text-xs text-green-400">→ Sortie</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+);
+
+// =================== MANIFESTO ===================
+const Manifesto = () => {
+  const stats = [
+    { value: "87%", label: "des familles ne bougent pas assez ensemble", source: "INJEP 2024" },
+    { value: "+41%", label: "de motivation sport famille depuis les JO", source: "Harris Interactive" },
+    { value: "5→75", label: "la fourchette d'âges couverte par le coach IA", source: "AI Coach" },
+    { value: "100%", label: "des données hébergées en France", source: "Azure Europe + HDS" },
+  ];
+
+  return (
+    <section id="manifesto" className="relative py-32 fluid-section overflow-hidden">
+      <div className="max-w-7xl mx-auto">
+        <div className="text-center mb-20">
+          <div className="inline-block px-4 py-2 rounded-full glass-card mb-6">
+            <span className="text-xs font-mono tracking-widest uppercase" style={{ color: 'var(--cyan-spark)' }}>
+              · Le manifeste ·
+            </span>
+          </div>
+          <h2 className="font-display text-5xl md:text-6xl font-light leading-tight mb-6 max-w-4xl mx-auto">
+            Les applications de sport <span className="italic">séparent</span>.<br/>
+            <span className="font-semibold">AI Coach <span style={{color:'var(--purple-glow)'}}>rassemble</span>.</span>
+          </h2>
+          <p className="text-lg max-w-2xl mx-auto" style={{ color: 'var(--text-secondary)' }}>
+            Nous avons conçu la première IA sportive pensée comme un membre invisible de la famille — pas comme un coach personnel de plus.
+          </p>
+        </div>
+
+        <div className="grid lg:grid-cols-[1.1fr_0.9fr] gap-6 items-center mb-20">
+          <div className="glass-card rounded-3xl p-8 md:p-10">
+            <div className="text-[10px] font-mono tracking-widest uppercase mb-3" style={{ color: 'var(--purple-glow)' }}>Vision produit</div>
+            <h3 className="font-display text-3xl md:text-4xl font-semibold leading-tight mb-4">Une IA qui planifie, motive et protège toute la famille.</h3>
+            <p className="text-base md:text-lg leading-relaxed mb-6" style={{ color: 'var(--text-secondary)' }}>
+              Le produit combine coordination familiale, recommandation sportive contextualisée et suivi bien-être dans une seule expérience premium.
+            </p>
+            <div className="grid sm:grid-cols-3 gap-3">
+              {[
+                ['Planning partagé', 'Disponibilités synchronisées'],
+                ['Défis équitables', 'Handicap IA selon âge et niveau'],
+                ['Prévention santé', 'Récupération et charge suivies']
+              ].map(([title, desc], i) => (
+                <div key={i} className="rounded-2xl p-4" style={{ background: 'rgba(139, 92, 246, 0.08)', border: '1px solid rgba(139, 92, 246, 0.18)' }}>
+                  <div className="text-sm font-semibold mb-1">{title}</div>
+                  <div className="text-xs leading-relaxed" style={{ color: 'var(--text-muted)' }}>{desc}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="rounded-3xl overflow-hidden glow-card min-h-[320px]">
+            <img src={APP_IMAGES.family} alt="Famille utilisant AI Coach à différents moments de la journée" className="w-full h-full object-cover" />
+          </div>
+        </div>
+
+        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4 mb-20">
+          {stats.map((s, i) => (
+            <div key={i} className="glow-card rounded-2xl p-6 relative overflow-hidden">
+              <div className="font-display text-5xl font-semibold mb-3 shimmer-text">{s.value}</div>
+              <div className="text-sm mb-4 leading-snug">{s.label}</div>
+              <div className="text-[10px] font-mono tracking-widest uppercase" style={{ color: 'var(--text-muted)' }}>
+                — {s.source}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Trois piliers */}
+        <div className="grid lg:grid-cols-3 gap-6">
+          {[
+            {
+              icon: 'sparkles',
+              title: 'Coach holographique',
+              desc: 'Un avatar IA qui parle, adapte ses conseils en temps réel pendant l\'effort, et s\'exprime en mains libres.',
+              accent: 'var(--purple-glow)'
+            },
+            {
+              icon: 'users',
+              title: 'Défi intergénérationnel',
+              desc: 'L\'IA calcule des handicaps automatiques pour que mamie et Léa (14 ans) jouent à égalité. Une première.',
+              accent: 'var(--cyan-spark)'
+            },
+            {
+              icon: 'cloud',
+              title: 'Orchestration contextuelle',
+              desc: 'Météo France + calendriers familiaux + forme physique = séance parfaite proposée chaque matin.',
+              accent: 'var(--magenta-pulse)'
+            },
+          ].map((p, i) => (
+            <div key={i} className="glass-card rounded-3xl p-8 relative group hover:border-purple-400 transition-all duration-500">
+              <div className="w-14 h-14 rounded-2xl flex items-center justify-center mb-6"
+                   style={{ background: `linear-gradient(135deg, ${p.accent}33, ${p.accent}11)`, border: `1px solid ${p.accent}44` }}>
+                <Icon name={p.icon} className="w-7 h-7" />
+              </div>
+              <h3 className="font-display text-2xl font-semibold mb-3">{p.title}</h3>
+              <p className="leading-relaxed" style={{ color: 'var(--text-secondary)' }}>{p.desc}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+// =================== APP PROTOTYPE ===================
+const AppPrototype = () => {
+  const [currentScreen, setCurrentScreen] = useState('onboarding');
+
+  const screens = [
+    { id: 'onboarding', label: 'Onboarding', icon: 'users' },
+    { id: 'dashboard', label: 'Dashboard', icon: 'home' },
+    { id: 'challenge', label: 'Défi famille', icon: 'trophy' },
+    { id: 'planner', label: 'Planificateur', icon: 'calendar' },
+    { id: 'health', label: 'Santé', icon: 'heart' },
+    { id: 'community', label: 'Communauté', icon: 'map' },
+  ];
+
+  return (
+    <section id="app" className="py-32 fluid-section relative">
+      <div className="max-w-7xl mx-auto">
+        <div className="text-center mb-16">
+          <div className="inline-block px-4 py-2 rounded-full glass-card mb-6">
+            <span className="text-xs font-mono tracking-widest uppercase" style={{ color: 'var(--purple-glow)' }}>
+              · Prototype interactif ·
+            </span>
+          </div>
+          <h2 className="font-display text-5xl md:text-6xl font-light leading-tight mb-6">
+            L'application <span className="italic">en direct</span>.
+          </h2>
+          <p className="text-lg max-w-2xl mx-auto" style={{ color: 'var(--text-secondary)' }}>
+            Naviguez dans les 6 écrans clés. Chaque interaction est fonctionnelle.
+          </p>
+        </div>
+
+        <div className="grid lg:grid-cols-[1fr_400px] gap-12 items-start">
+          {/* Screen chips navigation */}
+          <div className="order-2 lg:order-1">
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mb-8">
+              {screens.map(s => (
+                <button
+                  key={s.id}
+                  onClick={() => setCurrentScreen(s.id)}
+                  className={`screen-chip rounded-xl px-4 py-3 flex items-center gap-2 text-sm font-medium text-left transition ${currentScreen === s.id ? 'active' : ''}`}
+                >
+                  <Icon name={s.icon} className="w-4 h-4 flex-shrink-0" />
+                  <span>{s.label}</span>
+                </button>
+              ))}
+            </div>
+
+            <ScreenDescription screen={currentScreen} />
+          </div>
+
+          {/* Phone */}
+          <div className="order-1 lg:order-2 flex justify-center lg:sticky top-24">
+            <div className="phone-frame prototype-phone">
+              <div className="phone-screen prototype-screen">
+                <div className="phone-notch" />
+                <MobileScreen screen={currentScreen} onNavigate={setCurrentScreen} />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+// =================== SCREEN DESCRIPTIONS ===================
+const ScreenDescription = ({ screen }) => {
+  const descs = {
+    onboarding: {
+      title: "Onboarding famille",
+      desc: "En 90 secondes, chaque membre crée son profil. L'IA calibre automatiquement les niveaux selon l'âge, les capacités et les préférences.",
+      points: [
+        "Profils de 5 à 75 ans avec contraintes médicales prises en compte",
+        "Calibrage automatique du niveau via 3 questions",
+        "Chaque profil a sa couleur, son avatar, son mot-clé sportif"
+      ],
+      ref: "B1-A2-C5 / Stratégie inclusive"
+    },
+    dashboard: {
+      title: "Dashboard quotidien + Coach IA",
+      desc: "Chaque matin, le coach holographique propose LA séance optimale en fonction de la météo, de la forme de chacun et du planning familial.",
+      points: [
+        "Coach vocal en mains libres pendant l'effort",
+        "Adaptation météo + calendrier en temps réel",
+        "Notifications intelligentes (pas intrusives)"
+      ],
+      ref: "Innovation signature / B3-A1-C1"
+    },
+    challenge: {
+      title: "Défi familial intergénérationnel",
+      desc: "L'IA calcule un handicap automatique pour que chaque membre — enfant, parent, grand-parent — joue à armes égales. Mamie peut gagner contre Léa 14 ans.",
+      points: [
+        "Handicap IA adapté à l'âge et au niveau",
+        "Classement en temps réel sur écran partagé",
+        "Récompenses collectives (pas individuelles)"
+      ],
+      ref: "Gamification B3-A2 / USP unique marché"
+    },
+    planner: {
+      title: "Planificateur intelligent",
+      desc: "L'IA synchronise les calendriers, analyse la météo à 3 jours, et propose des créneaux où TOUTE la famille est dispo.",
+      points: [
+        "API Météo France + géolocalisation équipements",
+        "Synchro Google/Apple/Outlook calendars",
+        "Suggestion d'activité selon les conditions"
+      ],
+      ref: "B1-A1-C3 / Exploitation data intelligence"
+    },
+    health: {
+      title: "Suivi santé & récupération",
+      desc: "Qualité du sommeil, HRV, hydratation, récupération. L'IA détecte la fatigue avant qu'elle ne devienne blessure.",
+      points: [
+        "Partenariat Vidal pour contre-indications médicales",
+        "Alertes prévention blessures (base INSEP)",
+        "Intégration Apple Health, Google Fit, Garmin"
+      ],
+      ref: "Certification HDS / Expertise médicale"
+    },
+    community: {
+      title: "Communauté familles locales",
+      desc: "Trouvez d'autres familles dans votre région, organisez des défis inter-familles, partagez vos randonnées.",
+      points: [
+        "Géolocalisation à 15km autour de chez vous",
+        "Défis inter-familles hebdomadaires",
+        "Modération active (0 jugement, 100% bienveillance)"
+      ],
+      ref: "Ancrage territorial français"
+    },
+  };
+
+  const d = descs[screen];
+  if (!d) return null;
+
+  return (
+    <div className="glass-card rounded-3xl p-8">
+      <div className="flex items-start justify-between mb-6">
+        <h3 className="font-display text-3xl font-semibold">{d.title}</h3>
+        <div className="text-[10px] font-mono tracking-widest uppercase px-3 py-1.5 rounded-full"
+             style={{ background: 'rgba(139, 92, 246, 0.15)', color: 'var(--purple-glow)' }}>
+          {d.ref}
+        </div>
+      </div>
+      <p className="text-lg mb-6 leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+        {d.desc}
+      </p>
+      <div className="space-y-3">
+        {d.points.map((p, i) => (
+          <div key={i} className="flex items-start gap-3">
+            <div className="w-5 h-5 rounded-full flex-shrink-0 flex items-center justify-center mt-0.5"
+                 style={{ background: 'rgba(139, 92, 246, 0.2)', border: '1px solid var(--purple-glow)' }}>
+              <Icon name="check" className="w-3 h-3" strokeWidth={3} />
+            </div>
+            <span className="text-sm leading-relaxed">{p}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+// =================== MOBILE SCREENS ===================
+const MobileScreen = ({ screen, onNavigate }) => {
+  const screens = {
+    onboarding: <OnboardingScreen onNavigate={onNavigate} />,
+    dashboard: <DashboardScreen />,
+    challenge: <ChallengeScreen />,
+    planner: <PlannerScreen />,
+    health: <HealthScreen />,
+    community: <CommunityScreen />,
+  };
+  return (
+    <div className="w-full h-full app-scroll overflow-y-auto" style={{ background: 'var(--bg-void)' }}>
+      {screens[screen]}
+    </div>
+  );
+};
+
+// ---------- ONBOARDING ----------
+const OnboardingScreen = ({ onNavigate }) => {
+  const [step, setStep] = useState(1);
+  const [selectedMembers, setSelectedMembers] = useState([]);
+
+  const members = [
+    { name: 'Papa', age: 42, color: 'avatar-gradient-2', emoji: '🏃' },
+    { name: 'Maman', age: 38, color: 'avatar-gradient-1', emoji: '🧘' },
+    { name: 'Léa', age: 14, color: 'avatar-gradient-3', emoji: '💃' },
+    { name: 'Tom', age: 9, color: 'avatar-gradient-4', emoji: '⚽' },
+    { name: 'Mamie', age: 67, color: 'avatar-gradient-5', emoji: '🥾' },
+  ];
+
+  const toggle = (i) => {
+    setSelectedMembers(prev => prev.includes(i) ? prev.filter(x => x !== i) : [...prev, i]);
+  };
+
+  return (
+    <div className="pt-14 pb-6 px-5 min-h-full flex flex-col">
+      {/* Progress */}
+      <div className="flex gap-1.5 mb-8">
+        {[1,2,3].map(s => (
+          <div key={s} className="flex-1 h-1 rounded-full"
+               style={{ background: s <= step ? 'var(--purple-glow)' : 'rgba(139, 92, 246, 0.2)' }} />
+        ))}
+      </div>
+
+      {step === 1 && (
+        <>
+          <div className="mb-8">
+            <div className="text-xs font-mono tracking-widest uppercase mb-3" style={{ color: 'var(--purple-glow)' }}>Étape 1 / 3</div>
+            <h2 className="font-display text-2xl font-semibold leading-tight mb-2">Qui compose votre famille sportive&nbsp;?</h2>
+            <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>Ajoutez jusqu'à 6 profils. Chacun aura son coach.</p>
+          </div>
+
+          <div className="space-y-2 mb-6 flex-1">
+            {members.map((m, i) => (
+              <button
+                key={i}
+                onClick={() => toggle(i)}
+                className={`w-full flex items-center gap-3 p-3 rounded-2xl border transition ${selectedMembers.includes(i) ? '' : ''}`}
+                style={{
+                  background: selectedMembers.includes(i) ? 'rgba(139, 92, 246, 0.15)' : 'rgba(28, 24, 56, 0.4)',
+                  borderColor: selectedMembers.includes(i) ? 'var(--purple-glow)' : 'var(--border-soft)'
+                }}>
+                <div className={`w-12 h-12 rounded-full ${m.color} flex items-center justify-center text-xl`}>
+                  {m.emoji}
+                </div>
+                <div className="flex-1 text-left">
+                  <div className="font-semibold text-sm">{m.name}</div>
+                  <div className="text-xs" style={{ color: 'var(--text-muted)' }}>{m.age} ans</div>
+                </div>
+                <div className="w-5 h-5 rounded-full border flex items-center justify-center"
+                     style={{ borderColor: selectedMembers.includes(i) ? 'var(--purple-glow)' : 'var(--border-soft)',
+                              background: selectedMembers.includes(i) ? 'var(--purple-glow)' : 'transparent' }}>
+                  {selectedMembers.includes(i) && <Icon name="check" className="w-3 h-3" strokeWidth={3} />}
+                </div>
+              </button>
+            ))}
+          </div>
+
+          <button
+            onClick={() => selectedMembers.length > 0 && setStep(2)}
+            disabled={selectedMembers.length === 0}
+            className="btn-primary rounded-full py-3.5 text-sm font-semibold text-white w-full flex items-center justify-center gap-2 disabled:opacity-40">
+            Continuer avec {selectedMembers.length} profils <Icon name="arrow" className="w-4 h-4" />
+          </button>
+        </>
+      )}
+
+      {step === 2 && (
+        <>
+          <div className="mb-8">
+            <div className="text-xs font-mono tracking-widest uppercase mb-3" style={{ color: 'var(--purple-glow)' }}>Étape 2 / 3</div>
+            <h2 className="font-display text-2xl font-semibold leading-tight mb-2">Vos passions sportives&nbsp;?</h2>
+            <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>L'IA adaptera les suggestions.</p>
+          </div>
+
+          <div className="grid grid-cols-3 gap-2 mb-6 flex-1">
+            {[
+              {e:'🥾',n:'Rando'},{e:'🚴',n:'Vélo'},{e:'🏊',n:'Natation'},
+              {e:'⛰️',n:'Escalade'},{e:'⚽',n:'Foot'},{e:'🎾',n:'Tennis'},
+              {e:'🧘',n:'Yoga'},{e:'🏃',n:'Course'},{e:'⛷️',n:'Ski'},
+            ].map((s, i) => (
+              <button key={i} className="aspect-square rounded-2xl flex flex-col items-center justify-center gap-1 transition hover:scale-105"
+                      style={{ background: 'rgba(28, 24, 56, 0.6)', border: '1px solid var(--border-soft)' }}>
+                <div className="text-2xl">{s.e}</div>
+                <div className="text-[10px]">{s.n}</div>
+              </button>
+            ))}
+          </div>
+
+          <button onClick={() => setStep(3)}
+                  className="btn-primary rounded-full py-3.5 text-sm font-semibold text-white w-full flex items-center justify-center gap-2">
+            Continuer <Icon name="arrow" className="w-4 h-4" />
+          </button>
+        </>
+      )}
+
+      {step === 3 && (
+        <>
+          <div className="flex-1 flex flex-col items-center justify-center text-center">
+            <div className="mb-6">
+              <CoachHologram size={160} speaking={true} />
+            </div>
+            <div className="text-xs font-mono tracking-widest uppercase mb-3" style={{ color: 'var(--cyan-spark)' }}>Coach IA prêt</div>
+            <h2 className="font-display text-2xl font-semibold leading-tight mb-3">Bonjour famille !</h2>
+            <p className="text-sm leading-relaxed mb-6" style={{ color: 'var(--text-secondary)' }}>
+              J'ai calibré des programmes pour chacun de vous. On commence par une <span className="text-white font-medium">rando de 45 min</span> ce samedi&nbsp;?
+            </p>
+          </div>
+          <button onClick={() => onNavigate('dashboard')}
+                  className="btn-primary rounded-full py-3.5 text-sm font-semibold text-white w-full flex items-center justify-center gap-2">
+            Entrer dans AI Coach <Icon name="spark" className="w-4 h-4" />
+          </button>
+        </>
+      )}
+    </div>
+  );
+};
+
+// ---------- DASHBOARD ----------
+const DashboardScreen = () => (
+  <div className="pt-14 pb-20 px-5">
+    {/* Header */}
+    <div className="flex items-center justify-between mb-6">
+      <div>
+        <div className="text-xs" style={{ color: 'var(--text-muted)' }}>Mardi 14 avril · 08:32</div>
+        <h2 className="font-display text-xl font-semibold leading-tight">Bonjour, famille&nbsp;!</h2>
+      </div>
+      <button className="w-10 h-10 rounded-full flex items-center justify-center relative"
+              style={{ background: 'rgba(28, 24, 56, 0.6)', border: '1px solid var(--border-soft)' }}>
+        <Icon name="bell" className="w-4 h-4" />
+        <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-pink-400" />
+      </button>
+    </div>
+
+    {/* Coach card holographique */}
+    <div className="relative rounded-3xl p-5 mb-5 overflow-hidden"
+         style={{ background: 'linear-gradient(135deg, rgba(124, 58, 237, 0.3), rgba(99, 102, 241, 0.15))',
+                  border: '1px solid rgba(139, 92, 246, 0.4)' }}>
+      <div className="absolute top-0 right-0 w-32 h-32 opacity-60">
+        <CoachHologram size={120} speaking={true} />
+      </div>
+      <div className="relative z-10 pr-20">
+        <div className="flex items-center gap-1.5 mb-3">
+          <div className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ background: 'var(--cyan-spark)' }} />
+          <span className="text-[10px] font-mono tracking-widest uppercase" style={{ color: 'var(--cyan-spark)' }}>Coach actif</span>
+        </div>
+        <p className="text-sm font-display italic leading-snug mb-3">
+          "Il fait beau à Annecy. Je propose une rando de 1h pour toute la famille ce soir, niveau adapté à Tom."
+        </p>
+        <div className="flex gap-2">
+          <button className="flex-1 text-xs font-semibold rounded-full py-2 bg-white text-black">Accepter</button>
+          <button className="text-xs font-semibold rounded-full py-2 px-3"
+                  style={{ background: 'rgba(255,255,255,0.1)', color: 'white' }}>Modifier</button>
+        </div>
+      </div>
+    </div>
+
+    {/* Stats grid */}
+    <div className="grid grid-cols-2 gap-3 mb-5">
+      <div className="glass-card rounded-2xl p-4">
+        <div className="flex items-center justify-between mb-2">
+          <Icon name="activity" className="w-4 h-4" style={{ color: 'var(--purple-glow)' }} />
+          <span className="text-[10px] font-mono uppercase" style={{ color: 'var(--text-muted)' }}>Aujourd'hui</span>
+        </div>
+        <div className="font-display text-2xl font-semibold">8 700</div>
+        <div className="text-[10px]" style={{ color: 'var(--text-muted)' }}>pas · 6,2 km</div>
+      </div>
+      <div className="glass-card rounded-2xl p-4">
+        <div className="flex items-center justify-between mb-2">
+          <Icon name="heart" className="w-4 h-4 text-pink-400" />
+          <span className="text-[10px] font-mono uppercase" style={{ color: 'var(--text-muted)' }}>Moy.</span>
+        </div>
+        <div className="font-display text-2xl font-semibold">142</div>
+        <div className="text-[10px]" style={{ color: 'var(--text-muted)' }}>bpm · Zone 3</div>
+      </div>
+    </div>
+
+    {/* Famille ring */}
+    <div className="glass-card rounded-2xl p-4 mb-5">
+      <div className="flex items-center justify-between mb-3">
+        <div className="text-sm font-semibold">Famille active</div>
+        <div className="text-xs" style={{ color: 'var(--cyan-spark)' }}>+12% cette semaine</div>
+      </div>
+      <div className="flex items-center gap-3">
+        <div className="relative w-16 h-16">
+          <svg className="progress-ring w-16 h-16" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="40" stroke="rgba(139, 92, 246, 0.15)" />
+            <circle cx="50" cy="50" r="40" stroke="url(#ringGrad)"
+                    strokeDasharray="251.2"
+                    strokeDashoffset="50.24" />
+            <defs>
+              <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="#8B5CF6"/>
+                <stop offset="100%" stopColor="#22D3EE"/>
+              </linearGradient>
+            </defs>
+          </svg>
+          <div className="absolute inset-0 flex items-center justify-center font-display text-lg font-semibold">80%</div>
+        </div>
+        <div className="flex-1">
+          <div className="flex -space-x-2 mb-1">
+            {['avatar-gradient-1','avatar-gradient-2','avatar-gradient-3','avatar-gradient-4'].map((c,i) => (
+              <div key={i} className={`w-8 h-8 rounded-full ${c} border-2 flex items-center justify-center text-xs font-semibold`}
+                   style={{ borderColor: 'var(--bg-void)' }}>
+                {['M','P','L','T'][i]}
+              </div>
+            ))}
+            <div className="w-8 h-8 rounded-full flex items-center justify-center text-xs"
+                 style={{ background: 'rgba(139, 92, 246, 0.2)', borderColor: 'var(--bg-void)', border: '2px solid' }}>
+              +1
+            </div>
+          </div>
+          <div className="text-[10px]" style={{ color: 'var(--text-muted)' }}>4/5 ont bougé aujourd'hui</div>
+        </div>
+      </div>
+    </div>
+
+    {/* Prochaines activités */}
+    <div className="text-sm font-semibold mb-3">Aujourd'hui</div>
+    <div className="space-y-2 mb-5">
+      {[
+        { time: '18:00', act: 'Rando en famille · Col de la Forclaz', dur: '1h', members: 4 },
+        { time: '20:30', act: 'Yoga récupération · Maman', dur: '20min', members: 1 },
+      ].map((a, i) => (
+        <div key={i} className="glass-card rounded-2xl p-3 flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
+               style={{ background: 'rgba(139, 92, 246, 0.15)' }}>
+            <div className="font-display text-xs font-semibold">{a.time}</div>
+          </div>
+          <div className="flex-1 min-w-0">
+            <div className="text-xs font-semibold truncate">{a.act}</div>
+            <div className="text-[10px]" style={{ color: 'var(--text-muted)' }}>{a.dur} · {a.members} participant{a.members > 1 ? 's' : ''}</div>
+          </div>
+          <Icon name="chevronRight" className="w-4 h-4" style={{ color: 'var(--text-muted)' }} />
+        </div>
+      ))}
+    </div>
+
+    {/* Tab bar */}
+    <TabBar active="home" />
+  </div>
+);
+
+// ---------- CHALLENGE ----------
+const ChallengeScreen = () => (
+  <div className="pt-14 pb-20 px-5">
+    <div className="flex items-center justify-between mb-5">
+      <h2 className="font-display text-xl font-semibold">Défi famille</h2>
+      <div className="text-[10px] font-mono tracking-widest uppercase px-2.5 py-1 rounded-full"
+           style={{ background: 'rgba(34, 211, 238, 0.15)', color: 'var(--cyan-spark)' }}>En cours</div>
+    </div>
+
+    {/* Défi actif */}
+    <div className="relative rounded-3xl p-5 mb-5 overflow-hidden"
+         style={{ background: 'linear-gradient(135deg, rgba(217, 70, 239, 0.25), rgba(124, 58, 237, 0.15))',
+                  border: '1px solid rgba(217, 70, 239, 0.4)' }}>
+      <div className="absolute -top-8 -right-8 w-40 h-40 rounded-full opacity-30"
+           style={{ background: 'radial-gradient(circle, #D946EF, transparent)' }} />
+      <div className="relative">
+        <div className="text-xs font-mono tracking-widest uppercase mb-2" style={{ color: 'var(--magenta-pulse)' }}>Défi de la semaine</div>
+        <h3 className="font-display text-2xl font-semibold mb-2">Tour du Lac</h3>
+        <p className="text-xs mb-4" style={{ color: 'var(--text-secondary)' }}>42 km cumulés en famille d'ici dimanche. L'IA ajuste le handicap par âge.</p>
+
+        <div className="mb-3">
+          <div className="flex justify-between text-xs mb-1.5">
+            <span>28,4 / 42 km</span>
+            <span style={{ color: 'var(--magenta-pulse)' }}>67%</span>
+          </div>
+          <div className="h-2 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.1)' }}>
+            <div className="h-full rounded-full" style={{ width: '67%', background: 'linear-gradient(90deg, #D946EF, #8B5CF6)' }} />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {/* Classement famille */}
+    <div className="text-sm font-semibold mb-3">Classement · handicap IA appliqué</div>
+    <div className="space-y-2 mb-5">
+      {[
+        { rank: 1, name: 'Mamie', age: 67, km: 8.2, adjusted: 12.3, color: 'avatar-gradient-5', emoji: '🥾' },
+        { rank: 2, name: 'Léa', age: 14, km: 11.5, adjusted: 11.5, color: 'avatar-gradient-3', emoji: '💃' },
+        { rank: 3, name: 'Papa', age: 42, km: 14.2, adjusted: 10.6, color: 'avatar-gradient-2', emoji: '🏃' },
+        { rank: 4, name: 'Tom', age: 9, km: 5.1, adjusted: 9.2, color: 'avatar-gradient-4', emoji: '⚽' },
+      ].map((m, i) => (
+        <div key={i} className="glass-card rounded-2xl p-3 flex items-center gap-3">
+          <div className="font-display text-lg font-semibold w-6 text-center"
+               style={{ color: m.rank === 1 ? 'var(--cyan-spark)' : 'var(--text-muted)' }}>
+            {m.rank}
+          </div>
+          <div className={`w-10 h-10 rounded-full ${m.color} flex items-center justify-center text-lg`}>{m.emoji}</div>
+          <div className="flex-1 min-w-0">
+            <div className="text-xs font-semibold flex items-center gap-1.5">
+              {m.name}
+              <span className="text-[9px] px-1.5 py-0.5 rounded" style={{ background: 'rgba(139, 92, 246, 0.2)', color: 'var(--purple-glow)' }}>{m.age}a</span>
+            </div>
+            <div className="text-[10px]" style={{ color: 'var(--text-muted)' }}>
+              {m.km}km · <span style={{ color: 'var(--cyan-spark)' }}>ajusté {m.adjusted}km</span>
+            </div>
+          </div>
+          {m.rank === 1 && <div className="text-lg">👑</div>}
+        </div>
+      ))}
+    </div>
+
+    <div className="glow-card rounded-2xl p-4 mb-5">
+      <div className="flex items-start gap-3">
+        <div className="w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0"
+             style={{ background: 'rgba(139, 92, 246, 0.2)' }}>
+          <Icon name="sparkles" className="w-4 h-4" style={{ color: 'var(--purple-glow)' }} />
+        </div>
+        <div>
+          <div className="text-xs font-semibold mb-0.5">Mamie mène grâce au handicap IA</div>
+          <div className="text-[10px]" style={{ color: 'var(--text-muted)' }}>
+            Son équivalent effort × 1,5 vs Papa × 0,75 (âge, VMA, récup)
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button className="btn-primary rounded-full py-3 text-xs font-semibold text-white w-full">
+      Ajouter une séance au défi
+    </button>
+
+    <TabBar active="trophy" />
+  </div>
+);
+
+// ---------- PLANNER ----------
+const PlannerScreen = () => (
+  <div className="pt-14 pb-20 px-5">
+    <h2 className="font-display text-xl font-semibold mb-4">Planificateur</h2>
+
+    {/* Météo contextuelle */}
+    <div className="weather-sunny rounded-2xl p-4 mb-5">
+      <div className="flex items-center justify-between">
+        <div>
+          <div className="text-[10px] font-mono tracking-widest uppercase mb-1" style={{ color: 'rgba(251, 191, 36, 0.8)' }}>3 prochains jours · Annecy</div>
+          <div className="flex items-end gap-2">
+            <span className="font-display text-3xl font-semibold">18-22°</span>
+            <span className="text-xs mb-1" style={{ color: 'var(--text-muted)' }}>· ensoleillé</span>
+          </div>
+        </div>
+        <div className="text-5xl">☀️</div>
+      </div>
+      <div className="mt-3 pt-3 border-t text-[10px]" style={{ borderColor: 'rgba(251, 191, 36, 0.2)', color: 'var(--text-secondary)' }}>
+        ✦ L'IA recommande : <span className="text-white">activités outdoor privilégiées</span>
+      </div>
+    </div>
+
+    {/* Semaine */}
+    <div className="flex items-center justify-between mb-3">
+      <div className="text-sm font-semibold">Cette semaine</div>
+      <div className="text-[10px]" style={{ color: 'var(--text-muted)' }}>4 séances · 3h15</div>
+    </div>
+
+    <div className="space-y-2 mb-5">
+      {[
+        { day: 'Mar', date: '14', activity: 'Rando famille · Col de la Forclaz', time: '18:00', weather: '☀️', participants: ['🏃','🧘','💃','⚽'] },
+        { day: 'Jeu', date: '16', activity: 'Vélo · Léa & Papa', time: '17:30', weather: '⛅', participants: ['🏃','💃'] },
+        { day: 'Sam', date: '18', activity: 'Natation piscine olympique', time: '10:00', weather: '☁️', participants: ['🧘','💃','⚽'] },
+        { day: 'Dim', date: '19', activity: 'Yoga famille · Maison', time: '09:00', weather: '🌧️', participants: ['🧘','💃','🥾'] },
+      ].map((s, i) => (
+        <div key={i} className="glass-card rounded-2xl p-3 flex items-center gap-3">
+          <div className="w-12 h-12 rounded-xl flex flex-col items-center justify-center flex-shrink-0"
+               style={{ background: 'rgba(139, 92, 246, 0.1)' }}>
+            <div className="text-[9px] font-mono uppercase tracking-wider" style={{ color: 'var(--purple-glow)' }}>{s.day}</div>
+            <div className="font-display text-sm font-semibold">{s.date}</div>
+          </div>
+          <div className="flex-1 min-w-0">
+            <div className="text-xs font-semibold truncate">{s.activity}</div>
+            <div className="flex items-center gap-2 mt-0.5">
+              <span className="text-[10px]" style={{ color: 'var(--text-muted)' }}>{s.time}</span>
+              <span className="text-xs">{s.weather}</span>
+              <div className="flex -space-x-1">
+                {s.participants.map((p, j) => (
+                  <div key={j} className="w-4 h-4 rounded-full flex items-center justify-center text-[9px] border"
+                       style={{ background: 'rgba(28, 24, 56, 0.9)', borderColor: 'var(--bg-void)' }}>{p}</div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+
+    <div className="glow-card rounded-2xl p-3 mb-3">
+      <div className="flex items-center gap-2 mb-2">
+        <div className="w-6 h-6 rounded-lg flex items-center justify-center" style={{ background: 'rgba(34, 211, 238, 0.2)' }}>
+          <Icon name="zap" className="w-3 h-3" style={{ color: 'var(--cyan-spark)' }}/>
+        </div>
+        <div className="text-xs font-semibold">Suggestion IA · samedi</div>
+      </div>
+      <div className="text-[11px] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+        Créneau libre détecté 14h-16h. Mamie est dispo. <span className="text-white">Sortie vélo voie verte Annecy → Sévrier&nbsp;?</span>
+      </div>
+    </div>
+
+    <TabBar active="calendar" />
+  </div>
+);
+
+// ---------- HEALTH ----------
+const HealthScreen = () => (
+  <div className="pt-14 pb-20 px-5">
+    <h2 className="font-display text-xl font-semibold mb-1">Santé & récupération</h2>
+    <div className="text-[10px]" style={{ color: 'var(--text-muted)' }}>Données certifiées HDS · France</div>
+
+    {/* Score récup */}
+    <div className="relative rounded-3xl p-5 my-5 overflow-hidden text-center"
+         style={{ background: 'linear-gradient(135deg, rgba(34, 197, 94, 0.2), rgba(34, 211, 238, 0.1))',
+                  border: '1px solid rgba(34, 197, 94, 0.3)' }}>
+      <div className="text-[10px] font-mono tracking-widest uppercase mb-2" style={{ color: 'rgba(34, 197, 94, 0.9)' }}>Score récupération</div>
+      <div className="relative inline-block">
+        <svg width="140" height="140" viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="42" fill="none" stroke="rgba(255,255,255,0.1)" strokeWidth="6"/>
+          <circle cx="50" cy="50" r="42" fill="none"
+                  stroke="url(#healthGrad)"
+                  strokeWidth="6"
+                  strokeLinecap="round"
+                  strokeDasharray="263.8"
+                  strokeDashoffset="47.48"
+                  transform="rotate(-90 50 50)"/>
+          <defs>
+            <linearGradient id="healthGrad">
+              <stop offset="0%" stopColor="#22D3EE"/>
+              <stop offset="100%" stopColor="#34D399"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <div className="absolute inset-0 flex flex-col items-center justify-center">
+          <div className="font-display text-4xl font-semibold">82</div>
+          <div className="text-[10px] tracking-wider" style={{ color: 'rgba(34, 197, 94, 0.9)' }}>OPTIMAL</div>
+        </div>
+      </div>
+      <div className="text-xs mt-3" style={{ color: 'var(--text-secondary)' }}>
+        Prêt pour une séance intense
+      </div>
+    </div>
+
+    {/* Metrics grid */}
+    <div className="grid grid-cols-2 gap-3 mb-5">
+      <div className="glass-card rounded-2xl p-3">
+        <div className="text-[10px] font-mono tracking-widest uppercase mb-1" style={{ color: 'var(--text-muted)' }}>Sommeil</div>
+        <div className="font-display text-xl font-semibold">7h 32min</div>
+        <div className="text-[10px] text-green-400 mt-0.5">+12% vs moy.</div>
+      </div>
+      <div className="glass-card rounded-2xl p-3">
+        <div className="text-[10px] font-mono tracking-widest uppercase mb-1" style={{ color: 'var(--text-muted)' }}>HRV</div>
+        <div className="font-display text-xl font-semibold">68ms</div>
+        <div className="text-[10px] text-green-400 mt-0.5">↗ Bonne forme</div>
+      </div>
+      <div className="glass-card rounded-2xl p-3">
+        <div className="text-[10px] font-mono tracking-widest uppercase mb-1" style={{ color: 'var(--text-muted)' }}>Hydratation</div>
+        <div className="font-display text-xl font-semibold">1,8 L</div>
+        <div className="text-[10px]" style={{ color: 'rgba(251, 191, 36, 0.9)' }}>⚠ Objectif 2,5L</div>
+      </div>
+      <div className="glass-card rounded-2xl p-3">
+        <div className="text-[10px] font-mono tracking-widest uppercase mb-1" style={{ color: 'var(--text-muted)' }}>FC repos</div>
+        <div className="font-display text-xl font-semibold">58</div>
+        <div className="text-[10px]" style={{ color: 'var(--text-muted)' }}>bpm · stable</div>
+      </div>
+    </div>
+
+    {/* Alerte IA */}
+    <div className="glow-card rounded-2xl p-3 mb-5">
+      <div className="flex items-start gap-3">
+        <div className="w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0"
+             style={{ background: 'rgba(139, 92, 246, 0.2)' }}>
+          <Icon name="shield" className="w-4 h-4" style={{ color: 'var(--purple-glow)' }} />
+        </div>
+        <div>
+          <div className="text-xs font-semibold mb-0.5">Prévention blessure</div>
+          <div className="text-[10px] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+            Base INSEP · Échauffement mollets recommandé avant la rando de ce soir (3 séances running en 5 jours).
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div className="text-[10px] text-center" style={{ color: 'var(--text-muted)' }}>
+      ✦ Partenariats Vidal · INSEP · certifié Ministère des Sports
+    </div>
+
+    <TabBar active="heart" />
+  </div>
+);
+
+// ---------- COMMUNITY ----------
+const CommunityScreen = () => (
+  <div className="pt-14 pb-20 px-5">
+    <h2 className="font-display text-xl font-semibold mb-1">Communauté</h2>
+    <div className="text-[10px] mb-5" style={{ color: 'var(--text-muted)' }}>15 km autour d'Annecy · 142 familles actives</div>
+
+    {/* Map preview */}
+    <div className="rounded-2xl overflow-hidden relative mb-5 h-40"
+         style={{ background: 'linear-gradient(135deg, rgba(28, 24, 56, 0.8), rgba(13, 10, 31, 0.8))',
+                  border: '1px solid var(--border-soft)' }}>
+      <img src={APP_IMAGES.map} alt="Carte de communauté AI Coach" className="absolute inset-0 w-full h-full object-cover opacity-45" />
+      <div className="absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(7,5,16,0.18), rgba(7,5,16,0.62))' }} />
+      <div className="absolute inset-0 grid-overlay opacity-30" />
+      {/* Markers */}
+      {[
+        { top: '20%', left: '30%', count: 3, color: 'var(--purple-glow)' },
+        { top: '45%', left: '60%', count: 5, color: 'var(--cyan-spark)' },
+        { top: '60%', left: '25%', count: 2, color: 'var(--magenta-pulse)' },
+        { top: '30%', left: '70%', count: 4, color: 'var(--purple-glow)' },
+      ].map((m, i) => (
+        <div key={i} className="absolute" style={{ top: m.top, left: m.left }}>
+          <div className="relative">
+            <div className="absolute inset-0 rounded-full animate-ping"
+                 style={{ background: m.color, opacity: 0.3 }} />
+            <div className="relative w-8 h-8 rounded-full flex items-center justify-center text-[10px] font-semibold"
+                 style={{ background: m.color, boxShadow: `0 0 15px ${m.color}` }}>
+              {m.count}
+            </div>
+          </div>
+        </div>
+      ))}
+      <div className="absolute bottom-3 left-3 glass-card rounded-xl px-3 py-1.5">
+        <div className="flex items-center gap-1.5">
+          <div className="w-1.5 h-1.5 rounded-full" style={{ background: 'var(--cyan-spark)' }} />
+          <span className="text-[10px]">Vous · Annecy-le-Vieux</span>
+        </div>
+      </div>
+    </div>
+
+    {/* Défi inter-familles */}
+    <div className="text-sm font-semibold mb-3">Défi du mois · Famille Lac d'Annecy</div>
+    <div className="relative rounded-2xl p-4 mb-5 overflow-hidden"
+         style={{ background: 'linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(34, 211, 238, 0.1))',
+                  border: '1px solid rgba(99, 102, 241, 0.3)' }}>
+      <div className="flex items-start gap-3">
+        <div className="text-3xl">🏆</div>
+        <div className="flex-1">
+          <div className="text-xs font-semibold mb-1">12 km cumulés par famille</div>
+          <div className="text-[10px] mb-2" style={{ color: 'var(--text-secondary)' }}>Cycle du 1 au 30 avril · 18 familles</div>
+          <div className="flex items-center justify-between text-[10px]">
+            <div>Vous êtes <span className="text-white font-semibold">4e / 18</span></div>
+            <div style={{ color: 'var(--cyan-spark)' }}>8,4 / 12 km</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {/* Familles voisines */}
+    <div className="text-sm font-semibold mb-3">Familles proches · bienveillance garantie</div>
+    <div className="space-y-2 mb-5">
+      {[
+        { name: 'Famille Durand', dist: '1,2 km', members: 4, sport: 'Rando · Vélo', active: true },
+        { name: 'Famille Chen-Petit', dist: '2,8 km', members: 5, sport: 'Natation · Yoga', active: true },
+        { name: 'Famille Moreau', dist: '4,1 km', members: 3, sport: 'Escalade · VTT', active: false },
+      ].map((f, i) => (
+        <div key={i} className="glass-card rounded-2xl p-3 flex items-center gap-3">
+          <div className="w-10 h-10 rounded-full flex items-center justify-center text-lg flex-shrink-0"
+               style={{ background: `linear-gradient(135deg, hsl(${i * 60 + 260}, 70%, 60%), hsl(${i * 60 + 290}, 70%, 50%))` }}>
+            👨‍👩‍👧
+          </div>
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center gap-1.5">
+              <span className="text-xs font-semibold truncate">{f.name}</span>
+              {f.active && <span className="w-1.5 h-1.5 rounded-full" style={{ background: '#34D399' }} />}
+            </div>
+            <div className="text-[10px]" style={{ color: 'var(--text-muted)' }}>
+              {f.dist} · {f.members} membres · {f.sport}
+            </div>
+          </div>
+          <button className="text-[10px] font-semibold rounded-full px-3 py-1.5"
+                  style={{ background: 'rgba(139, 92, 246, 0.15)', color: 'var(--purple-glow)' }}>
+            Défier
+          </button>
+        </div>
+      ))}
+    </div>
+
+    <TabBar active="users" />
+  </div>
+);
+
+// ---------- TAB BAR ----------
+const TabBar = ({ active }) => (
+  <div className="absolute bottom-0 left-0 right-0 px-4 pb-4 pt-2"
+       style={{ background: 'linear-gradient(180deg, transparent, var(--bg-void) 30%)' }}>
+    <div className="glass-card rounded-2xl py-2 px-3 flex items-center justify-around">
+      {[
+        { icon: 'home', key: 'home' },
+        { icon: 'calendar', key: 'calendar' },
+        { icon: 'trophy', key: 'trophy' },
+        { icon: 'heart', key: 'heart' },
+        { icon: 'users', key: 'users' },
+      ].map(t => (
+        <button key={t.key} className="p-2 rounded-lg"
+                style={{
+                  background: active === t.key ? 'rgba(139, 92, 246, 0.2)' : 'transparent',
+                  color: active === t.key ? 'var(--purple-glow)' : 'var(--text-muted)'
+                }}>
+          <Icon name={t.icon} className="w-5 h-5" />
+        </button>
+      ))}
+    </div>
+  </div>
+);
+
+
+// =================== VISUAL SHOWCASE ===================
+const VisualShowcase = () => (
+  <section className="py-24 fluid-section relative">
+    <div className="max-w-7xl mx-auto">
+      <div className="grid lg:grid-cols-[1.1fr_0.9fr] gap-8 items-center">
+        <div>
+          <div className="inline-block px-4 py-2 rounded-full glass-card mb-6">
+            <span className="text-xs font-mono tracking-widest uppercase" style={{ color: 'var(--cyan-spark)' }}>· Univers visuel ·</span>
+          </div>
+          <h2 className="font-display text-4xl md:text-5xl font-light leading-tight mb-5">
+            Un prototype plus <span className="italic">crédible</span> avec de vraies images.
+          </h2>
+          <p className="text-base md:text-lg mb-6 max-w-2xl" style={{ color: 'var(--text-secondary)' }}>
+            Ici, les visuels fournis sont déjà intégrés au prototype pour donner une vraie dimension produit, tout en gardant un rendu propre sur mobile, tablette et desktop.
+          </p>
+          <div className="grid sm:grid-cols-3 gap-3">
+            {[
+              ['Logo', './images/logo.png'],
+              ['Hero', './images/hero-ai.png'],
+              ['Community', './images/world-map.png']
+            ].map(([label, path], i) => (
+              <div key={i} className="glass-card rounded-2xl p-4">
+                <div className="text-[10px] font-mono tracking-widest uppercase mb-2" style={{ color: 'var(--purple-glow)' }}>{label}</div>
+                <code className="text-xs break-all" style={{ color: 'var(--text-secondary)' }}>{path}</code>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="grid sm:grid-cols-2 gap-4">
+          <ResponsiveImageCard src={APP_IMAGES.hero} alt="Famille active en extérieur" eyebrow="Hero image" title="Image immersive pour la landing page" />
+          <ResponsiveImageCard src={APP_IMAGES.family} alt="Activité familiale sportive" eyebrow="Lifestyle" title="Visuel communautaire pour renforcer l'émotion" />
+          <div className="sm:col-span-2">
+            <ResponsiveImageCard src={APP_IMAGES.outdoor} alt="Sortie sportive nature" eyebrow="Dashboard" title="Projection produit : mobile, data et activité familiale dans une même scène" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+);
+
+// =================== PRICING ===================
+const Pricing = () => {
+  const plans = [
+    {
+      name: "Essai",
+      price: "0",
+      period: "€ / 14 jours",
+      desc: "Tester toute la magie",
+      features: ['2 profils famille', '1 sport au choix', 'Coach IA vocal', 'Sans CB'],
+      cta: "Commencer",
+      highlight: false,
+    },
+    {
+      name: "Family Active",
+      price: "14,90",
+      period: "€ / mois",
+      desc: "Le plan signature",
+      features: ['Jusqu\'à 6 profils', 'Tous les sports', 'Coach IA holographique', 'Défis inter-familles', 'Météo + planning auto', 'Données FR · HDS'],
+      cta: "S'abonner",
+      highlight: true,
+    },
+    {
+      name: "Family Champion",
+      price: "24,90",
+      period: "€ / mois",
+      desc: "Coaching augmenté",
+      features: ['Tout Family Active', 'Coach humain 1x / mois', 'Nutritionniste en visio', 'Montres connectées -30%', 'Accès preview nouveautés'],
+      cta: "Passer champion",
+      highlight: false,
+    },
+  ];
+
+  return (
+    <section id="pricing" className="py-32 fluid-section relative">
+      <div className="max-w-7xl mx-auto">
+        <div className="text-center mb-16">
+          <div className="inline-block px-4 py-2 rounded-full glass-card mb-6">
+            <span className="text-xs font-mono tracking-widest uppercase" style={{ color: 'var(--magenta-pulse)' }}>
+              · Tarifs ·
+            </span>
+          </div>
+          <h2 className="font-display text-5xl md:text-6xl font-light leading-tight mb-6">
+            Un seul <span className="italic">abonnement</span><br/>
+            pour <span className="font-semibold">toute la famille.</span>
+          </h2>
+          <p className="text-lg max-w-2xl mx-auto" style={{ color: 'var(--text-secondary)' }}>
+            Aucun engagement. Résiliable en 1 clic. Données hébergées en France.
+          </p>
+        </div>
+
+        <div className="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto">
+          {plans.map((p, i) => (
+            <div key={i} className={`relative rounded-3xl p-8 ${p.highlight ? 'glow-card' : 'glass-card'}`}
+                 style={p.highlight ? { transform: 'scale(1.02)' } : {}}>
+              {p.highlight && (
+                <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full text-[10px] font-mono tracking-widest uppercase"
+                     style={{ background: 'var(--purple-glow)', color: 'white', boxShadow: '0 0 20px rgba(139, 92, 246, 0.6)' }}>
+                  ★ Populaire
+                </div>
+              )}
+              <div className="text-xs font-mono tracking-widest uppercase mb-2"
+                   style={{ color: p.highlight ? 'var(--purple-glow)' : 'var(--text-muted)' }}>
+                {p.name}
+              </div>
+              <div className="mb-2 flex items-baseline gap-1">
+                <span className="font-display text-5xl font-semibold">{p.price}</span>
+                <span className="text-sm" style={{ color: 'var(--text-muted)' }}>{p.period}</span>
+              </div>
+              <div className="text-sm mb-6" style={{ color: 'var(--text-secondary)' }}>{p.desc}</div>
+
+              <div className="space-y-3 mb-8">
+                {p.features.map((f, j) => (
+                  <div key={j} className="flex items-center gap-2 text-sm">
+                    <div className="w-4 h-4 rounded-full flex items-center justify-center flex-shrink-0"
+                         style={{ background: p.highlight ? 'var(--purple-glow)' : 'rgba(139, 92, 246, 0.2)' }}>
+                      <Icon name="check" className="w-2.5 h-2.5" strokeWidth={3} />
+                    </div>
+                    <span>{f}</span>
+                  </div>
+                ))}
+              </div>
+
+              <button className={`w-full py-3 rounded-full font-semibold transition ${p.highlight ? 'btn-primary text-white' : 'glass-card hover:border-purple-400'}`}>
+                {p.cta}
+              </button>
+            </div>
+          ))}
+        </div>
+
+        {/* Engagement ESG */}
+        <div className="mt-16 grid md:grid-cols-3 gap-4 max-w-4xl mx-auto text-center">
+          {[
+            { icon: 'shield', title: 'Données en France', desc: 'Azure Europe · HDS · RGPD' },
+            { icon: 'leaf', title: '1% for the planet', desc: 'Reversé aux assos sport nature' },
+            { icon: 'flag', title: '100% français', desc: 'Équipe Annecy · coachs FR' },
+          ].map((e, i) => (
+            <div key={i} className="flex items-center gap-3 justify-center">
+              <Icon name={e.icon} className="w-5 h-5" style={{ color: 'var(--cyan-spark)' }} />
+              <div className="text-left">
+                <div className="text-sm font-semibold">{e.title}</div>
+                <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>{e.desc}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+// =================== TESTIMONIALS ===================
+const Testimonials = () => {
+  const reviews = [
+    { name: 'Sophie P.', role: 'Mère de 3 enfants · Paris', stars: 5, quote: "On voulait faire plus de sport ensemble mais les niveaux différents nous bloquaient. AI Coach a tout changé — même ma fille de 14 ans est motivée !" },
+    { name: 'Thomas M.', role: 'Père · Lyon', stars: 5, quote: "C'est français, les données restent en France et c'est intuitif. On fait de la rando ensemble depuis 3 mois sans jamais s'ennuyer." },
+    { name: 'Gérard P.', role: 'Grand-Père · Pyrénées', stars: 5, quote: "Une prise en main immédiate et une expérience fluide. Après 3 mois d'utilisation, l'intérêt reste constant, sans aucune lassitude." },
+  ];
+
+  return (
+    <section id="testimonials" className="py-32 fluid-section relative">
+      <div className="max-w-7xl mx-auto">
+        <div className="text-center mb-16">
+          <div className="inline-block px-4 py-2 rounded-full glass-card mb-6">
+            <span className="text-xs font-mono tracking-widest uppercase" style={{ color: 'var(--cyan-spark)' }}>
+              · Bêta-testeurs ·
+            </span>
+          </div>
+          <h2 className="font-display text-5xl md:text-6xl font-light leading-tight mb-6">
+            <span className="italic">142 familles</span><br/>
+            déjà <span className="font-semibold">embarquées.</span>
+          </h2>
+        </div>
+
+        <div className="grid md:grid-cols-3 gap-6 max-w-6xl mx-auto">
+          {reviews.map((r, i) => (
+            <div key={i} className="glass-card rounded-3xl p-8">
+              <div className="flex gap-1 mb-4">
+                {[...Array(r.stars)].map((_, s) => (
+                  <span key={s} style={{ color: '#FBBF24' }}>★</span>
+                ))}
+              </div>
+              <p className="font-display text-lg leading-relaxed mb-6 italic">"{r.quote}"</p>
+              <div className="flex items-center gap-3 pt-4 border-t" style={{ borderColor: 'var(--border-soft)' }}>
+                <div className={`w-10 h-10 rounded-full avatar-gradient-${(i % 5) + 1} flex items-center justify-center font-semibold text-sm`}>
+                  {r.name.split(' ').map(n => n[0]).join('')}
+                </div>
+                <div>
+                  <div className="text-sm font-semibold">{r.name}</div>
+                  <div className="text-[10px]" style={{ color: 'var(--text-muted)' }}>{r.role}</div>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Marquee partners */}
+        <div className="mt-20 pt-12 border-t" style={{ borderColor: 'var(--border-soft)' }}>
+          <div className="text-center mb-8 text-xs font-mono tracking-widest uppercase" style={{ color: 'var(--text-muted)' }}>
+            Ils nous accompagnent
+          </div>
+          <div className="overflow-hidden">
+            <div className="marquee-track flex items-center gap-16 whitespace-nowrap">
+              {[...Array(2)].map((_, r) => (
+                <React.Fragment key={r}>
+                  {['INSEP', 'Bpifrance', 'Ministère des Sports', 'Vidal', 'Decathlon', 'GO Sport', 'Azure Europe', 'FFA', 'UNSS', 'USEP'].map((p, i) => (
+                    <div key={`${r}-${i}`} className="font-display text-2xl font-light" style={{ color: 'var(--text-muted)' }}>{p}</div>
+                  ))}
+                </React.Fragment>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+// =================== FINAL CTA ===================
+const FinalCTA = () => (
+  <section className="py-32 px-6 relative overflow-hidden">
+    <div className="absolute inset-0 grid-overlay opacity-40" />
+    <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] rounded-full opacity-30"
+         style={{ background: 'radial-gradient(circle, var(--purple-core), transparent 60%)', filter: 'blur(120px)' }} />
+
+    <div className="max-w-4xl mx-auto text-center relative z-10">
+      <CoachHologram size={200} speaking={true} />
+
+      <h2 className="font-display text-5xl md:text-7xl font-light leading-[0.95] mt-8 mb-6">
+        Rejoignez les<br/>
+        <span className="italic shimmer-text font-semibold">premières familles.</span>
+      </h2>
+      <p className="text-lg max-w-xl mx-auto mb-10" style={{ color: 'var(--text-secondary)' }}>
+        14 jours d'essai, sans carte bancaire. Annulation en un clic.
+      </p>
+
+      <div className="flex flex-col sm:flex-row gap-4 justify-center">
+        <button className="btn-primary px-8 py-4 rounded-full text-white font-semibold flex items-center justify-center gap-2">
+          <Icon name="spark" className="w-4 h-4" />
+          Commencer gratuitement
+        </button>
+        <button className="glass-card px-8 py-4 rounded-full font-medium flex items-center justify-center gap-2 hover:border-purple-400 transition">
+          Télécharger sur l'App Store
+          <Icon name="arrow" className="w-4 h-4" />
+        </button>
+      </div>
+    </div>
+  </section>
+);
+
+// =================== FOOTER ===================
+const Footer = () => (
+  <footer className="px-6 py-12 border-t" style={{ borderColor: 'var(--border-soft)' }}>
+    <div className="max-w-7xl mx-auto">
+      <div className="grid md:grid-cols-4 gap-8 mb-8">
+        <div>
+          <div className="flex items-center gap-3 mb-4">
+            <Logo size={32} />
+            <div className="font-display text-lg font-semibold">AI Coach</div>
+          </div>
+          <p className="text-xs leading-relaxed mb-4" style={{ color: 'var(--text-muted)' }}>
+            Le premier coach sportif IA conçu pour les familles françaises. De 5 à 75 ans.
+          </p>
+          <div className="flex items-center gap-2 text-[10px]" style={{ color: 'var(--text-muted)' }}>
+            <Icon name="flag" className="w-3 h-3" />
+            <span>Made in Annecy · France</span>
+          </div>
+        </div>
+        <div>
+          <div className="text-xs font-semibold mb-3 uppercase tracking-wider">Produit</div>
+          <div className="space-y-2 text-xs" style={{ color: 'var(--text-secondary)' }}>
+            <div>Application</div>
+            <div>Coach IA</div>
+            <div>Défis famille</div>
+            <div>Roadmap</div>
+          </div>
+        </div>
+        <div>
+          <div className="text-xs font-semibold mb-3 uppercase tracking-wider">Société</div>
+          <div className="space-y-2 text-xs" style={{ color: 'var(--text-secondary)' }}>
+            <div>À propos</div>
+            <div>Équipe</div>
+            <div>Presse</div>
+            <div>Contact</div>
+          </div>
+        </div>
+        <div>
+          <div className="text-xs font-semibold mb-3 uppercase tracking-wider">Légal</div>
+          <div className="space-y-2 text-xs" style={{ color: 'var(--text-secondary)' }}>
+            <div>CGU</div>
+            <div>RGPD · Vos données</div>
+            <div>Certification HDS</div>
+            <div>Accessibilité RGAA</div>
+          </div>
+        </div>
+      </div>
+      <div className="pt-8 border-t flex flex-col md:flex-row justify-between items-center gap-4"
+           style={{ borderColor: 'var(--border-soft)' }}>
+        <div className="text-[10px]" style={{ color: 'var(--text-muted)' }}>
+          © 2026 Sport Family Connect · SAS · RCS Annecy 823 456 789
+        </div>
+        <div className="flex items-center gap-4 text-[10px]" style={{ color: 'var(--text-muted)' }}>
+          <div className="flex items-center gap-1.5">
+            <div className="w-1.5 h-1.5 rounded-full bg-green-400" />
+            Tous systèmes opérationnels
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+);
+
+// =================== APP ===================
+const App = () => {
+  const scrollTo = (id) => {
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  return (
+    <>
+      <Nav onScrollTo={scrollTo} />
+      <Hero />
+      <Manifesto />
+      <AppPrototype />
+      <VisualShowcase />
+      <Pricing />
+      <Testimonials />
+      <FinalCTA />
+      <Footer />
+    </>
+  );
+};
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
